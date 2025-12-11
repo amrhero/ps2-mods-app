@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PS2 Mods Hub</title>
+</head>
+<body>
+  <h1>PS2 Mods Hub (Free Mods)</h1>
+  <div id="mods">Loading...</div>
+
+  <h2>Upload Your Mod (only your creations)</h2>
+  <form id="form" enctype="multipart/form-data">
+    <input name="title" placeholder="Title" required><br>
+    <textarea name="description" placeholder="Description" required></textarea><br>
+    <input name="author" placeholder="Author" required><br>
+    <label><input type="checkbox" name="confirm_rights" required> I confirm this mod is my own work and I grant permission to share</label><br>
+    <input type="file" name="file" accept=".zip,.7z,.png,.jpg,.txt"><br>
+    <button>Submit for Review</button>
+  </form>
+
+<script>
+  async function load(){
+    const res = await fetch('/api/mods');
+    const list = await res.json();
+    const el = document.getElementById('mods');
+    if(list.length===0) el.innerText = 'No mods yet.';
+    else el.innerHTML = list.map(m=>`<div><strong>${m.title}</strong> by ${m.author} 
+      <a href="/download/${m.id}">Download</a><p>${m.description}</p></div>`).join('');
+  }
+  document.getElementById('form').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const res = await fetch('/api/upload', { method:'POST', body: fd });
+    if(res.ok) { alert('Submitted for review'); e.target.reset(); load(); } else { alert('Upload failed'); }
+  });
+  load();
+</script>
+</body>
+</html>
